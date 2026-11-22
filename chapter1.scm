@@ -564,10 +564,40 @@
     1
     (+ (pascal (- i 1) (- j 1))
        (pascal (- i 1) j))))
+
 (pascal 3 0)
 (pascal 3 1)
 (pascal 3 2)
 (pascal 3 3)
 
+; another implementation, from https://sicp-solutions.net/post/sicp-solution-exercise-1-12/
+(define (pascal row col)
+  (cond ((= row 1) 1)
+        ((or (= col 1) (= col row)) 1)
+        (else (+ (pascal (- row 1) (- col 1))
+                 (pascal (- row 1) col)))))
+(pascal 5 3)
+
+; from ; another implementation, from https://sicp-solutions.net/post/sicp-solution-exercise-1-12/
+(define (display-pascal-row n)
+  (define (column-iter i)
+    (display (pascal n i)) (display "  ")
+    (if (= i n)
+      (newline)
+      (column-iter (+ i 1))))
+    (column-iter 1))
+(define (display-pascal n)
+  (define (display-pascal-iter i)
+    (display-pascal-row i)
+    (if (= i n)
+      (newline)
+      (display-pascal-iter (+ i 1))))
+  (display-pascal-iter 1))
+(display-pascal 14)
+
 ; Exercise 1.13
+; See https://sicp-solutions.net/post/sicp-solution-exercise-1-13/
+
+; Exercise 1.14
+(count-change 11)
 
