@@ -600,4 +600,42 @@
 
 ; Exercise 1.14
 (count-change 11)
+; order of growth of space is proportional to the depth of the tree
+; Order of growth of space = Theta(n)
+; Order of growth of number of steps is related to number of types
+; of coins, so 1 coin = Theta(n), 2 coins is = Theta(n^2), 3 coins = Theta(n^3)
 
+; Exercise 1.15
+(define (cube x) (* x x x))
+(define (p x) (- (* 3 x) (* 4 (cube x))))
+(define (sine angle)
+  (if (not (> (abs angle) 0.1))
+    angle
+    (p (sine (/ angle 3.0)))))
+(sine 12.15)
+
+; editing the program to run with display, so we can see details
+(define (cube x) (* x x x))
+(define (p x) (- (* 3 x) (* 4 (cube x))))
+(define (sine angle step)
+  (display step) (display ": ") (display angle) (newline)
+  (if (not (> (abs angle) 0.1))
+    angle
+    (p (sine (/ angle 3.0) (+ step 1)))))
+(display (sine 12.15 1))
+
+; (/ 12.15 3.0)
+; (/ (/ 12.15 3.0) 3.0)
+; (/ (/ (/ 12.15 3.0) 3.0) 3.0)
+; (/ (/ (/ (/ 12.15 3.0) 3.0) 3.0) 3.0)
+; (/ (/ (/ (/ (/ 12.15 3.0) 3.0) 3.0) 3.0) 3.0)
+
+; (a) p is applied 5 times
+; (b) the order of growth of f(a) => (log a)
+
+; (a / 3^n) < 0.1; since a is divided by 3 every iteration
+; (a / 0.1) < 3^n
+; log(a/0.1) < log(3^n)
+; log(a) - log(0.1) < n.log(3)
+; (log(a) - log(0.1) / log(3)) < n
+; therefore, Theta(log(a))
