@@ -639,3 +639,94 @@
 ; log(a) - log(0.1) < n.log(3)
 ; (log(a) - log(0.1) / log(3)) < n
 ; therefore, Theta(log(a))
+
+; Chapter 1.2.4 Exponentiation
+; b^n = b * b^(n-1)
+; b^0 = 1
+
+(define (expt b n)
+  (if (= n 0)
+    1
+    (* b (expt b (- n 1)))))
+; exponentiation via linear recursion
+; O(n) steps, O(n) space
+
+(define (expt b n)
+  (expt-iter b n 1))
+(define (expt-iter b counter product)
+  (if (= counter 0)
+    product
+    (expt-iter b
+               (- counter 1)
+               (* b product))))
+; exponentiation via iteration
+; O(n) steps, O(1) space
+
+; an alternative method with successive squaring
+; b^8 = b * (b * (b * (b * (b * b * (b * b)))))
+
+; b^2 = b * b
+; b^4 = b^2 * b^2
+; b^8 = b^4 * b^4
+
+; this method of successive squaring works well for powers of 2
+; we can take this and speed up our original definition
+
+(define (fast-expt b n)
+  (cond ((= n 0) 1)
+        ((even? n) (square (fast-expt b (/ n 2))))
+        (else (* b (fast-expt b (- n 1))))))
+
+(define (even? n)
+  (= (remainder n 2) 0))
+
+; Exercise 1.16
+(define (fast-expt-iter a b n)
+  (cond ((= n 0)
+         a)
+        ((even? n)
+         (fast-expt-iter a (* b b) (/ n 2)))
+        (else 
+          (fast-expt-iter (* a b) b (- n 1)))))
+(fast-expt-iter 1 9 7)
+
+; Exercise 1.17
+(define (* a b)
+  (if (= b 0)
+    0
+    (+ a (* a (- b 1)))))
+
+(* 1 1)
+; (+ 1 (* 1 (- 1 1)))
+; (+ 1 (* 1 0))
+; (+ 1 0)
+
+(* 3 2)
+; (+ 3 (* 3 2))
+; (+ 3 (+ 3 (* 3 1)))
+; (+ 3 (+ 3 (+ 3 (* 3 0))))
+; (+ 3 (+ 3 (+ 3 0)))
+
+(define (even? n)
+  (= (remainder n 2) 0))
+
+(define (double x) 
+  (* x 2))
+
+(define (halve x) 
+  (/ x 2)) ; x must be even
+
+(define (fast-* a b)
+  (cond ((or (= a 0) (= b 0)) 0)
+        ((even? b) (fast-* (double a) (halve b)))
+        (else (+ a (fast-* a (- b 1))))))
+
+(* 1 0)
+(fast-* 1 0)
+(* 1 1)
+(fast-* 1 1)
+(* 3 2)
+(fast-* 3 2)
+(* 10000 10000)
+(fast-* 10000 10000)
+
