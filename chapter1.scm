@@ -730,3 +730,10 @@
 (* 10000 10000)
 (fast-* 10000 10000)
 
+; Exercise 1.18
+(define (fast-*-iter a b c)
+  (cond ((= b 0) c)
+        ((even? b) (fast-*-iter (double a) (halve b) c))
+        (else (fast-*-iter a (- b 1) (+ c a)))))
+(* 17 19)
+(fast-*-iter 17 19 0)
