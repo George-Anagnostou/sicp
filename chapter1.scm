@@ -847,11 +847,11 @@
 (define (fermat-test n)
   (define (try-it a)
     (= (expmod a n n) a))
-  (try-it (+ 1 (random (-n 1)))))
+  (try-it (+ 1 (random (- n 1)))))
 
 (define (fast-prime? n times)
   (cond ((= times 0) true)
-        ((fermat-test n) (fast-primes? n (- times 1)))
+        ((fermat-test n) (fast-prime? n (- times 1)))
         (else false)))
 
 ; Exercise 1.21
@@ -900,4 +900,64 @@
   (cond ((> (square test-divisor) n) n)
         ((divides? test-divisor n) test-divisor)
         (else (find-divisor n (next test-divisor)))))
+(search-for-primes 1000000000000 1000000000100)
+
+; Exercise 1.24
+; modify timed-prime-test to use fast-prime? to test each of the 12 primes
+
+(define (even? n)
+  (= (remainder n 2) 0))
+
+(define (timed-prime-test n)
+  (newline)
+  (display n)
+  (start-prime-test n (runtime)))
+
+(define (expmod base exp m)
+  (cond ((= exp 0) 1)
+        ((even? exp)
+         (remainder (square (expmod base (/ exp 2) m))
+                    m))
+        (else
+          (remainder (* base (expmod base (- exp 1) m))
+                     m))))
+
+(define (fast-prime? n times)
+  (cond ((= times 0) true)
+        ((fermat-test n) (fast-prime? n (- times 1)))
+        (else false)))
+
+(define (start-prime-test n start-time)
+  (if (fast-prime? n 100)
+    (report-prime (- (runtime) start-time))))
+
+(define (report-prime elapsed-time)
+  (display " *** ")
+  (display elapsed-time))
+
+(define (search-for-primes start-range end-range)
+  (if (even? start-range)
+    (search-for-primes (+ 1 start-range) end-range)
+    (cond ((> start-range end-range)
+           (newline) (display "done"))
+          (else (timed-prime-test start-range)
+                (search-for-primes (+ 2 start-range) end-range)))))
+
+(define (search-for-primes start-range end-range)
+  (if (even? start-range)
+    (search-for-primes (+ 1 start-range) end-range)
+    (cond ((> start-range end-range)
+           (newline) (display "done"))
+          (else (timed-prime-test start-range)
+                (search-for-primes (+ 2 start-range) end-range)))))
+
+(search-for-primes 1000 1050)
+; 1009, 1013, 1019
+(search-for-primes 10000 10100)
+; 10007, 10009, 1037
+(search-for-primes 100000 100100)
+; 100003, 100019, 100043
+(search-for-primes 1000000 1000100)
+; 1000003, 1000033, 1000037
+; timing should increase by sqrt(10) when testing with a number with one more digit
 (search-for-primes 1000000000000 1000000000100)
