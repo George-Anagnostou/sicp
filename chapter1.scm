@@ -737,3 +737,167 @@
         (else (fast-*-iter a (- b 1) (+ c a)))))
 (* 17 19)
 (fast-*-iter 17 19 0)
+
+; Exercise 1.19
+; Skipping for now
+
+; Euclid's Algorithm
+(define (gcd a b) 
+  (if (= b 0)
+    a
+    (gcd b (remainder a b))))
+
+; Exercise 1.20
+; Normal Order
+; (gcd 206 40)
+;
+; (if (= 40 0) 
+;   206 
+;   (gcd 40 (remainder 206 40)))
+;
+; (gcd 40 (remainder 206 40))
+;
+; (if (= (remainder 206 40) 0) ; 1 remainder evaluated
+;   40
+;   (gcd (remainder 206 40)
+;        (remainder 40 (remainder 206 40))))
+;
+; (if (= 6 0)
+;   40
+;   (gcd (remainder 206 40)
+;        (remainder 40 (remaidner 206 40))))
+;
+; (gcd (remainder 206 40)
+;      (remainder 40 (remainder 206 40)))
+;
+; (if (= (remainder 40 (remainder 206 40)) 0) ; 2 remainders evaluated
+;   (remainder 206 40)
+;   (gcd (remainder 40 (remainder 206 40))
+;        (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))))
+;
+; (if (= 4 0)
+;   (remainder 206 40)
+;   (gcd (remainder 40 (remainder 206 40))
+;        (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))))
+;
+; (gcd (remainder 40 (remainder 206 40))
+;      (remainder (remainder 206 40) (remainder 40 (remainder 206 40))))
+;
+; (if (= (remainder (remainder 206 40) (remainder 40 (remainder 206 40))) 0) ; 4 remainders evaluated
+;   (remainder 40 (remainder 206 40))
+;   (gcd (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))
+;        (remainder (remainder 40 (remainder 206 40)) (remainder (remainder 206 40) (remainder 40 (remainder 206 40))))))
+;
+; (if (= 2 0) 
+;   (remainder 40 (remainder 206 40))
+;   (gcd (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))
+;        (remainder (remainder 40 (remainder 206 40)) (remainder (remainder 206 40) (remainder 40 (remainder 206 40))))))
+;
+; (gcd (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))
+;    (remainder (remainder 40 (remainder 206 40)) (remainder (remainder 206 40) (remainder 40 (remainder 206 40))))))
+;
+; (if (= (remainder (remainder 40 (remainder 206 40)) (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))) 0) ; 7 remainders evaluated
+;     (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))
+;     (gcd (remainder (remainder 40 (remainder 206 40)) (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))) (remainder a  (remainder (remainder 40 (remainder 206 40)) (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))))))
+;
+; (if (= 0 0)
+;     (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))
+;     (gcd (remainder (remainder 40 (remainder 206 40)) (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))) (remainder a  (remainder (remainder 40 (remainder 206 40)) (remainder (remainder 206 40) (remainder 40 (remainder 206 40)))))))
+;
+; (remainder (remainder 206 40) (remainder 40 (remainder 206 40))) ; 4 remainders evaluated
+;
+; 1 + 2 + 4 + 7 + 4 = 18 remainders
+
+; Applicative Order
+; (gcd 206 40)
+; (gcd 40 (remainder 206 40))
+; (gcd 40 6)
+; (gcd 6 (remainder 40 6))
+; (gcd 6 4)
+; (gcd 4 (remainder 6 4))
+; (gcd 4 2)
+; (gcd 2 (remmainder 4 2))
+; (gcd 2 0)
+; 2
+; 4 remainders
+
+; 1.2.6 Testing for Primality
+; Searching for Divisors
+(define (smallest-divisor n)
+  (find-divisor n 2))
+(define (find-divisor n test-divisor)
+  (cond ((> (square test-divisor) n) n)
+        ((divides? test-divisor n) test-divisor)
+        (else (find-divisor n (+ test-divisor 1)))))
+(define (divides? a b)
+  (= (remainder b a) 0))
+
+(define (prime? n)
+  (= n (smallest-divisor n)))
+
+(define (expmod abse exp m)
+  (cond ((= exp 0) 1)
+        ((even? exp)
+         (remainder (square (expmod base (/ exp 2) m))
+                    m))
+        (else
+          (remainder (* base (expmod base (- exp 1) m))
+                     m))))
+
+(define (fermat-test n)
+  (define (try-it a)
+    (= (expmod a n n) a))
+  (try-it (+ 1 (random (-n 1)))))
+
+(define (fast-prime? n times)
+  (cond ((= times 0) true)
+        ((fermat-test n) (fast-primes? n (- times 1)))
+        (else false)))
+
+; Exercise 1.21
+(smallest-divisor 199)
+(smallest-divisor 1999)
+(smallest-divisor 19999)
+
+; Exercise 1.22
+(define (timed-prime-test n)
+  (newline)
+  (display n)
+  (start-prime-test n (runtime)))
+(define (start-prime-test n start-time)
+  (if (prime? n)
+    (report-prime (- (runtime) start-time))))
+(define (report-prime elapsed-time)
+  (display " *** ")
+  (display elapsed-time))
+
+(define (search-for-primes start-range end-range)
+  (if (even? start-range)
+    (search-for-primes (+ 1 start-range) end-range)
+    (cond ((> start-range end-range)
+           (newline) (display "done"))
+          (else (timed-prime-test start-range)
+                (search-for-primes (+ 2 start-range) end-range)))))
+
+(search-for-primes 1000 1050)
+; 1009, 1013, 1019
+(search-for-primes 10000 10100)
+; 10007, 10009, 1037
+(search-for-primes 100000 100100)
+; 100003, 100019, 100043
+(search-for-primes 1000000 1000100)
+; 1000003, 1000033, 1000037
+; timing should increase by sqrt(10) when testing with a number with one more digit
+(search-for-primes 1000000000000 1000000000100)
+
+; Exercise 1.23
+; If a number is divisible by 2, there is no point in checking larger even numbers.
+; Modified version of smallest-divisor
+(define (next test-divisor)
+  (cond ((= 2 test-divisor) 3)
+        ((even? test-divisor) (+ 2 test-divisor))))
+(define (find-divisor n test-divisor)
+  (cond ((> (square test-divisor) n) n)
+        ((divides? test-divisor n) test-divisor)
+        (else (find-divisor n (next test-divisor)))))
+(search-for-primes 1000000000000 1000000000100)
