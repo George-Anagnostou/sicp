@@ -66,3 +66,20 @@
      dx))
 (integral cube 0 1 0.01)
 (integral cube 0 1 0.001)
+
+; Exercise 1.29
+; numerical integration with Simpson's Rule
+(define (integral-sampson f a b n)
+  (define h (/ (- b a) n))
+  (define (add-2h x) (+ x h h))
+  (* (+ (f a)
+        (* 2 (sum f (add-2h a) add-2h (- b n)))
+        (* 4 (sum f (+ a h) add-2h b))
+        (f b))
+     (/ h 3)))
+
+(display (integral cube 0 1 0.01)) (newline)
+(display (integral cube 0 1 0.001)) (newline)
+
+(display (integral-sampson cube 0 1 100)) (newline)
+(display (integral-sampson cube 0 1 1000)) (newline)
