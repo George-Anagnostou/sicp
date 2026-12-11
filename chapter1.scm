@@ -961,3 +961,26 @@
 ; 1000003, 1000033, 1000037
 ; timing should increase by sqrt(10) when testing with a number with one more digit
 (search-for-primes 1000000000000 1000000000100)
+
+; Exercise 1.25
+(define (fast-expt b n)
+  (cond ((= n 0) 1)
+        ((even? n) (square (fast-expt b (/ n 2))))
+        (else (* b (fast-expt b (- n 1))))))
+
+(define (expmod base exp m)
+  (remainder (fast-expt base exp) m))
+; vs 
+(define (expmod base exp m)
+  (cond ((= exp 0) 1)
+        ((even? exp)
+         (remainder (square (expmod base (/ exp 2) m))
+                    m))
+        (else
+          (remainder (* base (expmod base (- exp 1) m))
+                     m))))
+
+(display (fast-expt 941 1009))
+; fast-expt will generate an enourmous intermediate result,
+; which may be difficult or impossible to handle on the target machine
+; and require special handling for the numerical data
