@@ -984,3 +984,18 @@
 ; fast-expt will generate an enourmous intermediate result,
 ; which may be difficult or impossible to handle on the target machine
 ; and require special handling for the numerical data
+
+; Exercise 1.26
+(define (expmod base exp m)
+  (cond ((= exp 0) 1)
+        ((even? exp)
+         (remainder (* (expmod base (/ exp 2) m)
+                       (expmod base (/ exp 2) m))
+                    m))
+        (else
+          (remainder (* base (expmod base (- exp 1) m))
+                     m))))
+; because of applicative order evaluation, each case of the multiplication is
+; evaluated, then applied, while the single call to square is recursed into only once
+; The square-using procedure is Theta(log n), while the multiplication-using
+; procedure is Theta(log2^2) = Theta(n log 2) = Theta(n)
