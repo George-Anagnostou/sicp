@@ -83,3 +83,11 @@
 
 (display (integral-sampson cube 0 1 100)) (newline)
 (display (integral-sampson cube 0 1 1000)) (newline)
+
+; Exercise 1.30
+(define (sum term a next b)
+  (define (iter a result)
+    (if (> a b)
+      result
+      (iter (next a) (+ result (term a)))))
+  (iter a 0))
