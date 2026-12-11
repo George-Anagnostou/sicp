@@ -999,3 +999,31 @@
 ; evaluated, then applied, while the single call to square is recursed into only once
 ; The square-using procedure is Theta(log n), while the multiplication-using
 ; procedure is Theta(log2^2) = Theta(n log 2) = Theta(n)
+
+; Exercise 1.27
+; fool the Fermat test with the Carmichael numbers
+; 561, 1105, 1729, 2465, 2821, and 6601
+(define (expmod base exp m)
+  (cond ((= exp 0) 1)
+        ((even? exp)
+         (remainder (square (expmod base (/ exp 2) m))
+                    m))
+        (else
+          (remainder (* base (expmod base (- exp 1) m))
+                     m))))
+  (try-it (+ 1 (random (- m 1)))))
+
+(define (carmichael-number? n)
+  (define (try-it n a)
+    (cond ((= a 1) #t)
+          ((not (= (expmod a n n) a)) #f)
+          (else (try-it n (- a 1)))))
+  (try-it n (- n 1)))
+
+(display (carmichael-number? 561)) (newline)
+(display (carmichael-number? 1105)) (newline)
+(display (carmichael-number? 1729)) (newline)
+(display (carmichael-number? 2465)) (newline)
+(display (carmichael-number? 2821)) (newline)
+(display (carmichael-number? 6601)) (newline)
+(display (carmichael-number? 6603)) (newline)
